@@ -52,10 +52,10 @@ git push -u origin main
 
 ### 使用 Blueprint
 
-1. 在 [Render Dashboard](https://dashboard.render.com/) 選 **New → Blueprint**，授權連接剛推送的 GitHub repository，選 `main`。
-2. 檢查預覽中的 `hakka-spark` Web Service 和 `hakka-spark-db` PostgreSQL，兩者都在 Singapore。Blueprint 使用付費 Starter Web Service 和 Basic Postgres，送出前可以在畫面確認費用。
+1. 在 [Render Dashboard](https://dashboard.render.com/) 選 **New → Blueprint**，授權連接剛推送的 GitHub repository，選 `hakka-deploy`。
+2. 檢查預覽中的 `hakka-spark` Web Service 和 `hakka-spark-db` PostgreSQL，兩者都在 Singapore。這個 Blueprint 將 Web Service 和 PostgreSQL 都設定為 Free。免費資料庫會在建立後 30 天到期。
 3. 建立 Blueprint。Render 透過 `fromDatabase` 注入私有網路的 `DATABASE_URL`，並從 `.node-version` 讀取 Node 版本。
-4. 在 Deploy Logs 依序確認建置 `npm ci --include=dev && npx prisma generate && npm run build`、啟動前 `npm run db:deploy`、服務啟動 `npm start`。啟動前命令包含 Prisma migration 與教材 seed。Render 注入 `PORT`，Next.js 會在 `0.0.0.0` 上直接使用該埠。
+4. 在 Deploy Logs 依序確認建置 `npm ci --include=dev && npx prisma generate && npm run build`和啟動指令 `npm run db:deploy && npm start`。啟動時會先執行 Prisma migration 與教材 seed，再啟動網站。Render 注入 `PORT`，Next.js 會在 `0.0.0.0` 上直接使用該埠。
 5. 打開 Render 提供的 HTTPS 網址，檢查 `/api/health` 回傳 `{"ok":true}`，再從首頁切換一次腔調、播放原聲及完成一題錄音。
 
 ### 手動連結既有 Render PostgreSQL
