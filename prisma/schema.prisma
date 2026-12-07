@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Dialect {
+  SIXIAN
+  HAILU
+  DAPU
+  RAOPING
+  ZHAOAN
+}
+
+model User {
+  id          String           @id
+  balance     Int              @default(0)
+  createdAt   DateTime         @default(now())
+  progress    UserProgress[]
+  redemptions Redemption[]
+}
+
+model Lesson {
+  id          String         @id
+  title       String
+  description String
+  position    Int            @unique
+  items       DialogueItem[]
+}
+
+model DialogueItem {
+  id                 String    @id
+  lessonId           String
+  lesson             Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  dialect            Dialect
+  position           Int
+  scene              String
+  prompt             String
+  translation        String
+  pinyin             String
+  response           String
+  responseMeaning    String
+  responsePinyin     String
+  note               String
+  audioUrl           String
+  sourceUrl          String
+
+  @@unique([lessonId, dialect, position])
+}
+
+model UserProgress {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day         String
+  lessonId    String
+  position    Int
+  points      Int
+  createdAt   DateTime @default(now())
+
+  @@id([userId, day, lessonId, position])
+}
+
+model Redemption {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rewardId    String
+  code        String   @unique
+  cost        Int
+  createdAt   DateTime @default(now())
+
+  @@id([userId, rewardId])
+}
+
